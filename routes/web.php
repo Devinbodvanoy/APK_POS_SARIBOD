@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 // --- GUEST ROUTES ---
 Route::middleware('guest')->group(function () {
@@ -48,10 +49,14 @@ Route::middleware('auth')->group(function () {
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email,' . $user->id,
+            'phone' => 'nullable|string|max:20',
+            'address' => 'nullable|string|max:255',
         ]);
 
         $user->name = $request->name;
         $user->email = $request->email;
+        $user->phone = $request->phone;
+        $user->address = $request->address;
 
         // Jika password diisi, ubah password
         if ($request->filled('password')) {
@@ -70,6 +75,31 @@ Route::middleware('auth')->group(function () {
             ->with('success', 'Profile berhasil diperbarui.');
 
     })->name('profile.update');
+
+    // Update Foto Profile
+    Route::put('/profile/photo', function (Request $request) {
+
+        $request->validate([
+            'photo' => 'required|image|mimes:jpg,jpeg,png|max:2048',
+        ]);
+
+        $user = Auth::user();
+
+        // Hapus foto lama jika ada
+        if ($user->photo && Storage::disk('public')->exists($user->photo)) {
+            Storage::disk('public')->delete($user->photo);
+        }
+
+        $path = $request->file('photo')->store('profile-photos', 'public');
+
+        $user->photo = $path;
+        $user->save();
+
+        return redirect()
+            ->route('profile')
+            ->with('success', 'Foto profile berhasil diperbarui.');
+
+    })->name('profile.photo.update');
 
     // Logout
     Route::post('/logout', [AuthController::class, 'logout'])

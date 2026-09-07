@@ -2,157 +2,293 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\SearchRequest;
 use App\Models\Penjualan;
 use App\Models\Produk;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class PenjualanController extends Controller
 {
-    public function index(SearchRequest $request)
+    /**
+     * Menampilkan daftar penjualan
+     */
+    public function index(Request $request)
     {
-        $user = Auth::user();
-        $keyword = $request->input('search');
+        $query = Penjualan::with('user')->latest();
 
-        $penjualans = Penjualan::query()
-            ->with('user')
-            ->when(optional($user->role)->name === 'kasir', function ($query) use ($user) {
-                $query->where('user_id', $user->id);
-            })
-            ->when($keyword, function ($query) use ($keyword) {
-                $query->where(function ($q) use ($keyword) {
-                    $q->whereHas('user', function ($u) use ($keyword) {
-                        $u->where('name', 'like', '%' . $keyword . '%');
-                    })
-                        ->orWhere('metode_pembayaran', 'like', '%' . $keyword . '%')
-                        ->orWhere('status', 'like', '%' . $keyword . '%');
-                });
-            })
-            ->latest()
-            ->paginate(10)
+        // Fitur pencarian
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('id', 'like', "%{$search}%")
+                    ->orWhere('metode_pembayaran', 'like', "%{$search}%")
+                    ->orWhere('status', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($userQuery) use ($search) {
+                        $userQuery->where('name', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        $penjualans = $query
+            ->paginate(5)
             ->withQueryString();
 
         return view('penjualan.index', compact('penjualans'));
     }
 
-    public function create(SearchRequest $request)
+    /**
+     * Menampilkan halaman tambah transaksi
+     */
+    public function create()
     {
-        $keyword = $request->input('search');
-
-        // Ambil daftar produk untuk katalog POS
-        $produks = Produk::when($keyword, function ($query) use ($keyword) {
-            $query->where('nama', 'like', '%' . $keyword . '%');
-        })
+        $produks = Produk::where('stok', '>', 0)
             ->orderBy('nama')
             ->get();
 
         return view('penjualan.create', compact('produks'));
     }
 
+    /**
+     * Menyimpan transaksi penjualan baru
+     */
     public function store(Request $request)
     {
-        // Mengakomodasi jika form mengirim 'metode_pembayaran' atau 'payment_method'
-        $metode = $request->input('metode_pembayaran') ?? $request->input('payment_method');
-        $request->merge(['metode_pembayaran' => $metode]);
-
         $request->validate([
-            'metode_pembayaran' => 'required|in:CASH,QRIS,TRANSFER',
-            'cart_data'         => 'required|json',
-        ], [
-            'metode_pembayaran.required' => 'Pilih metode pembayaran terlebih dahulu.',
-            'metode_pembayaran.in'       => 'Metode pembayaran tidak valid.',
-            'cart_data.required'         => 'Keranjang masih kosong.',
+            'metode_pembayaran' => [
+                'required',
+                'in:CASH,QRIS,TRANSFER',
+            ],
+            'cart_data' => [
+                'required',
+                'json',
+            ],
         ]);
 
         $cart = json_decode($request->cart_data, true);
 
-        if (empty($cart)) {
-            return back()->with('error', 'Keranjang masih kosong!');
+        // Pastikan keranjang tidak kosong
+        if (!is_array($cart) || count($cart) === 0) {
+            return back()
+                ->withInput()
+                ->with('error', 'Keranjang masih kosong.');
         }
 
-        DB::beginTransaction();
         try {
-            // Hitung total harga transaksi
-            $total = 0;
-            foreach ($cart as $item) {
-                $produk = Produk::find($item['id']);
-                $hargaSatuan = $produk ? $produk->harga_jual : ($item['harga'] ?? 0);
-                $total += $hargaSatuan * $item['qty'];
-            }
+            DB::transaction(function () use ($cart, $request) {
 
-            // 1. Buat record penjualan
-            $penjualan = Penjualan::create([
-                'user_id'          => Auth::id(),
-                'total_pembayaran'  => $total,
-                'metode_pembayaran' => $request->metode_pembayaran,
-                'status'            => 'COMPLETED',
-            ]);
+                $total = 0;
+                $items = [];
 
-            // 2. Simpan item & kurangi stok
-            foreach ($cart as $item) {
-                $produk = Produk::find($item['id']);
+                /*
+                 * Cek semua produk di keranjang
+                 */
+                foreach ($cart as $item) {
 
-                if ($produk) {
-                    if ($produk->stok < $item['qty']) {
-                        throw new \Exception("Stok untuk produk '{$produk->nama}' tidak mencukupi.");
+                    if (!isset($item['id']) || !isset($item['qty'])) {
+                        throw new \Exception(
+                            'Data produk dalam keranjang tidak valid.'
+                        );
                     }
 
-                    // Kurangi Stok Produk
-                    $produk->decrement('stok', $item['qty']);
-                    $hargaSatuan = $produk->harga_jual;
-                } else {
-                    $hargaSatuan = $item['harga'] ?? 0;
+                    $produk = Produk::find($item['id']);
+
+                    if (!$produk) {
+                        throw new \Exception(
+                            'Produk tidak ditemukan.'
+                        );
+                    }
+
+                    $qty = (int) $item['qty'];
+
+                    if ($qty <= 0) {
+                        throw new \Exception(
+                            "Jumlah produk {$produk->nama} tidak valid."
+                        );
+                    }
+
+                    // Cek stok
+                    if ($produk->stok < $qty) {
+                        throw new \Exception(
+                            "Stok produk {$produk->nama} tidak mencukupi. " .
+                            "Stok tersedia: {$produk->stok}."
+                        );
+                    }
+
+                    /*
+                     * Ambil harga produk dari database
+                     */
+                    $harga = $produk->harga_jual ?? $produk->harga ?? 0;
+
+                    $subtotal = $harga * $qty;
+
+                    $total += $subtotal;
+
+                    $items[] = [
+                        'produk_id' => $produk->id,
+                        'kuantitas' => $qty,
+                        'harga_satuan' => $harga,
+                        'subtotal' => $subtotal,
+                    ];
                 }
 
-                // Simpan Relasi Detail Transaksi (PERBAIKAN NAMA KOLOM HARGA SATUAN)
-                $penjualan->itemPenjualan()->create([
-                    'produk_id'    => $item['id'],
-                    'kuantitas'    => $item['qty'],
-                    'harga_satuan' => $hargaSatuan, // <-- PERBAIKAN: Dari 'harga' menjadi 'harga_satuan'
-                    'subtotal'     => $hargaSatuan * $item['qty'],
+                /*
+                 * Simpan transaksi utama
+                 */
+                $penjualan = Penjualan::create([
+                    'user_id' => auth()->id(),
+                    'total_pembayaran' => $total,
+                    'metode_pembayaran' => $request->metode_pembayaran,
+                    'status' => 'COMPLETED',
                 ]);
-            }
 
-            DB::commit();
+                /*
+                 * Simpan detail transaksi
+                 */
+                foreach ($items as $item) {
+
+                    $penjualan->itemPenjualan()->create([
+                        'produk_id' => $item['produk_id'],
+                        'kuantitas' => $item['kuantitas'],
+                        'harga_satuan' => $item['harga_satuan'],
+                        'subtotal' => $item['subtotal'],
+                    ]);
+
+                    /*
+                     * Kurangi stok
+                     */
+                    Produk::where('id', $item['produk_id'])
+                        ->decrement('stok', $item['kuantitas']);
+                }
+            });
 
             return redirect()
                 ->route('penjualan.index')
-                ->with('success', 'Transaksi berhasil diselesaikan!');
+                ->with(
+                    'success',
+                    'Transaksi berhasil diselesaikan.'
+                );
 
         } catch (\Exception $e) {
-            DB::rollBack();
 
-            return back()->with('error', 'Gagal memproses transaksi: ' . $e->getMessage());
+            return back()
+                ->withInput()
+                ->with(
+                    'error',
+                    $e->getMessage()
+                );
         }
     }
 
+    /**
+     * Menampilkan detail penjualan
+     *
+     * Semua status tetap bisa dilihat.
+     */
+    public function show(Penjualan $penjualan)
+    {
+        $penjualan->load([
+            'user',
+            'itemPenjualan.produk',
+        ]);
+
+        return view('penjualan.show', compact('penjualan'));
+    }
+
+    /**
+     * Menampilkan halaman edit.
+     *
+     * Hanya transaksi OPEN yang boleh diedit.
+     */
+    public function edit(Penjualan $penjualan)
+    {
+        if ($penjualan->status !== 'OPEN') {
+            return redirect()
+                ->route('penjualan.index')
+                ->with(
+                    'error',
+                    'Transaksi yang sudah selesai/dibatalkan tidak dapat diedit.'
+                );
+        }
+
+        $penjualan->load([
+            'user',
+            'itemPenjualan.produk',
+        ]);
+
+        return view('penjualan.edit', compact('penjualan'));
+    }
+
+    /**
+     * Memproses perubahan penjualan.
+     *
+     * Hanya transaksi OPEN yang boleh diperbarui.
+     */
+    public function update(Request $request, Penjualan $penjualan)
+    {
+        // COMPLETED dan CANCEL tidak boleh diubah
+        if ($penjualan->status !== 'OPEN') {
+            return redirect()
+                ->route('penjualan.index')
+                ->with(
+                    'error',
+                    'Transaksi yang sudah selesai/dibatalkan tidak dapat diedit.'
+                );
+        }
+
+        $validated = $request->validate([
+            'metode_pembayaran' => [
+                'required',
+                'in:CASH,QRIS,TRANSFER',
+            ],
+
+            'status' => [
+                'required',
+                'in:OPEN,COMPLETED,CANCEL',
+            ],
+        ]);
+
+        $penjualan->update($validated);
+
+        return redirect()
+            ->route('penjualan.index')
+            ->with(
+                'success',
+                'Transaksi penjualan berhasil diperbarui.'
+            );
+    }
+
+    /**
+     * Menghapus penjualan.
+     *
+     * Hanya transaksi OPEN yang boleh dihapus.
+     */
     public function destroy(Penjualan $penjualan)
     {
-        $this->authorize('delete', $penjualan);
+        // COMPLETED dan CANCEL tidak boleh dihapus
+        if ($penjualan->status !== 'OPEN') {
+            return redirect()
+                ->route('penjualan.index')
+                ->with(
+                    'error',
+                    'Transaksi yang sudah selesai/dibatalkan tidak dapat dihapus.'
+                );
+        }
 
         DB::transaction(function () use ($penjualan) {
-            foreach ($penjualan->itemPenjualan as $item) {
-                // Kembalikan stok produk
-                if ($item->produk) {
-                    $item->produk->increment('stok', $item->kuantitas);
-                }
-            }
 
+            // Hapus item terlebih dahulu
             $penjualan->itemPenjualan()->delete();
+
+            // Kemudian hapus transaksi
             $penjualan->delete();
         });
 
         return redirect()
             ->route('penjualan.index')
-            ->with('success', 'Transaksi berhasil dibatalkan');
-    }
-
-    public function show($id)
-    {
-        $penjualan = Penjualan::with(['itemPenjualan.produk', 'user'])->findOrFail($id);
-
-        return view('penjualan.show', compact('penjualan'));
+            ->with(
+                'success',
+                'Transaksi penjualan berhasil dihapus.'
+            );
     }
 }

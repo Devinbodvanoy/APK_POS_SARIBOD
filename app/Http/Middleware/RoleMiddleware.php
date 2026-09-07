@@ -6,7 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class RoleMiddlewarev
+class RoleMiddleware
 {
     /**
      * Handle an incoming request.

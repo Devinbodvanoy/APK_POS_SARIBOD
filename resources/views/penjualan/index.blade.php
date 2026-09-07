@@ -6,309 +6,1090 @@
 
 @include('layouts.navbar')
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet">
+
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
 <style>
     :root {
-        --green-gradient: linear-gradient(135deg, #059669 0%, #10b981 50%, #34d399 100%);
-        --primary-green: #10b981;
-        --dark-green: #059669;
-        --light-green: #ecfdf5;
-        --border-color: #e2e8f0;
-        --text-main: #1e293b;
-        --text-muted: #64748b;
+        --green: #059669;
+        --green-light: #10b981;
+        --green-dark: #047857;
+        --green-soft: #ecfdf5;
+
+        --blue: #0ea5e9;
+        --yellow: #f59e0b;
+        --red: #ef4444;
+
+        --text: #1e293b;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --background: #f5f8fa;
+    }
+
+    * {
+        box-sizing: border-box;
     }
 
     body {
-        background-color: #f8fafc;
-        color: var(--text-main);
+        margin: 0;
+        background: var(--background);
+        color: var(--text);
+        font-family: 'Plus Jakarta Sans', sans-serif;
     }
 
-    /* Top Banner Header */
-    .page-header {
-        background: var(--green-gradient);
-        border-radius: 20px;
-        padding: 28px 32px;
-        color: #ffffff;
-        box-shadow: 0 12px 30px -5px rgba(16, 185, 129, 0.25);
-        margin-bottom: 24px;
+    /* =========================
+       MAIN CONTAINER
+    ========================= */
+
+    .sales-container {
+        width: 100%;
+        padding: 30px;
+    }
+
+    /* =========================
+       HEADER
+    ========================= */
+
+    .sales-header {
         position: relative;
         overflow: hidden;
+
+        width: 100%;
+        min-height: 130px;
+
+        padding: 28px 32px;
+
+        border-radius: 15px;
+
+        background:
+            linear-gradient(
+                135deg,
+                #059669 0%,
+                #10b981 50%,
+                #34d399 100%
+            );
+
+        color: white;
+
+        box-shadow:
+            0 10px 25px rgba(5, 150, 105, .20);
+
+        margin-bottom: 24px;
     }
 
-    .page-header::after {
-        content: '';
+    .sales-header::before {
+        content: "";
+
         position: absolute;
-        top: -40%;
-        right: -8%;
-        width: 250px;
-        height: 250px;
-        background: rgba(255, 255, 255, 0.1);
+
+        width: 220px;
+        height: 220px;
+
+        right: -90px;
+        top: -80px;
+
+        background: rgba(255,255,255,.08);
+
         border-radius: 50%;
-        pointer-events: none;
     }
 
-    /* Table Container */
-    .table-card {
-        background: #ffffff;
-        border-radius: 20px;
-        border: 1px solid var(--border-color);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
-        padding: 24px;
+    .sales-header::after {
+        content: "";
+
+        position: absolute;
+
+        width: 130px;
+        height: 130px;
+
+        right: 80px;
+        bottom: -90px;
+
+        background: rgba(255,255,255,.06);
+
+        border-radius: 50%;
     }
 
-    /* Search Box Modern */
-    .search-box .form-control {
-        border-radius: 12px 0 0 12px;
-        border: 1px solid #cbd5e1;
-        border-right: none;
-        padding: 11px 18px;
-        font-size: 0.9rem;
+    .header-content {
+        position: relative;
+        z-index: 2;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 20px;
     }
 
-    .search-box .form-control:focus {
-        border-color: var(--primary-green);
-        box-shadow: none;
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 17px;
     }
 
-    .search-box .btn-search {
-        background-color: var(--dark-green);
-        color: #ffffff;
-        border-radius: 0 12px 12px 0;
-        padding: 11px 22px;
-        font-weight: 600;
-        border: none;
-        transition: all 0.2s;
-    }
+    .header-icon {
+        width: 52px;
+        height: 52px;
 
-    .search-box .btn-search:hover {
-        background-color: #047857;
-    }
-
-    /* Table Styling */
-    .table-modern {
-        vertical-align: middle;
-        margin-bottom: 0;
-    }
-
-    .table-modern thead th {
-        background-color: #f8fafc;
-        color: var(--text-muted);
-        font-weight: 600;
-        font-size: 0.82rem;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        padding: 16px 18px;
-        border-bottom: 2px solid #f1f5f9;
-    }
-
-    .table-modern tbody td {
-        padding: 16px 18px;
-        border-bottom: 1px solid #f1f5f9;
-        font-size: 0.9rem;
-    }
-
-    .table-modern tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    .table-modern tbody tr:hover {
-        background-color: #f8fafc;
-    }
-
-    /* Action Buttons */
-    .btn-act {
-        width: 34px;
-        height: 34px;
-        padding: 0;
-        display: inline-flex;
+        display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 8px;
-        transition: all 0.2s;
+
+        font-size: 28px;
     }
 
+    .header-title h2 {
+        margin: 0;
+
+        font-size: 25px;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+
+    .header-title p {
+        margin: 7px 0 0;
+
+        font-size: 12px;
+        font-weight: 400;
+
+        opacity: .92;
+    }
+
+    /* =========================
+       TRANSAKSI BARU
+    ========================= */
+
     .btn-create {
-        background: rgba(255, 255, 255, 0.2);
-        color: #ffffff;
-        border: 1px solid rgba(255, 255, 255, 0.35);
-        border-radius: 12px;
-        padding: 10px 22px;
-        font-weight: 600;
-        backdrop-filter: blur(4px);
-        transition: all 0.3s ease;
-        text-decoration: none;
         display: inline-flex;
         align-items: center;
         gap: 8px;
+
+        padding: 11px 18px;
+
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 9px;
+
+        background: rgba(255,255,255,.20);
+
+        color: white;
+        text-decoration: none;
+
+        font-size: 11px;
+        font-weight: 700;
+
+        transition: .2s ease;
+
+        white-space: nowrap;
     }
 
     .btn-create:hover {
-        background: #ffffff;
-        color: var(--dark-green);
+        background: white;
+        color: var(--green-dark);
+
         transform: translateY(-2px);
+    }
+
+    /* =========================
+       TABLE CARD
+    ========================= */
+
+    .sales-card {
+        width: 100%;
+
+        padding: 25px;
+
+        background: white;
+
+        border-radius: 15px;
+
+        box-shadow:
+            0 7px 25px rgba(15, 23, 42, .05);
+
+        border: 1px solid #edf1f3;
+    }
+
+    /* =========================
+       SEARCH
+    ========================= */
+
+    .search-area {
+        margin-bottom: 20px;
+    }
+
+    .search-form {
+        display: flex;
+
+        width: 100%;
+        max-width: 520px;
+    }
+
+    .search-input {
+        flex: 1;
+
+        height: 42px;
+
+        padding: 0 15px;
+
+        border: 1px solid #dbe4ea;
+        border-right: none;
+
+        border-radius: 9px 0 0 9px;
+
+        outline: none;
+
+        font-family: inherit;
+        font-size: 11px;
+
+        color: var(--text);
+    }
+
+    .search-input:focus {
+        border-color: var(--green-light);
+    }
+
+    .search-button {
+        height: 42px;
+
+        padding: 0 17px;
+
+        border: none;
+
+        background: var(--green-dark);
+        color: white;
+
+        border-radius: 0 9px 9px 0;
+
+        cursor: pointer;
+
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 700;
+
+        transition: .2s;
+    }
+
+    .search-button:hover {
+        background: #065f46;
+    }
+
+    /* =========================
+       TABLE
+    ========================= */
+
+    .table-wrapper {
+        width: 100%;
+
+        overflow-x: auto;
+
+        border: 1px solid #e7edf1;
+
+        border-radius: 12px;
+    }
+
+    .sales-table {
+        width: 100%;
+
+        border-collapse: collapse;
+
+        min-width: 950px;
+    }
+
+    .sales-table thead {
+        background: #f5f8fa;
+    }
+
+    .sales-table th {
+        padding: 14px 15px;
+
+        color: #64748b;
+
+        font-size: 9px;
+        font-weight: 800;
+
+        text-transform: uppercase;
+
+        white-space: nowrap;
+
+        border-bottom: 1px solid #e5ebef;
+    }
+
+    .sales-table td {
+        padding: 13px 15px;
+
+        font-size: 10px;
+
+        color: #334155;
+
+        border-bottom: 1px solid #edf1f3;
+
+        vertical-align: middle;
+
+        white-space: nowrap;
+    }
+
+    .sales-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .sales-table tbody tr {
+        transition: .15s;
+    }
+
+    .sales-table tbody tr:hover {
+        background: #f9fcfb;
+    }
+
+    .number {
+        font-weight: 700;
+        color: #64748b !important;
+    }
+
+    /* =========================
+       DATE
+    ========================= */
+
+    .date-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .date-wrapper i {
+        color: #94a3b8;
+        font-size: 11px;
+    }
+
+    /* =========================
+       KASIR
+    ========================= */
+
+    .cashier {
+        font-weight: 600;
+        color: #334155;
+    }
+
+    /* =========================
+       TOTAL
+    ========================= */
+
+    .payment-total {
+        color: var(--green-dark) !important;
+        font-weight: 800;
+    }
+
+    /* =========================
+       METHOD
+    ========================= */
+
+    .payment-method {
+        font-weight: 600;
+        color: #475569;
+    }
+
+    /* =========================
+       STATUS
+    ========================= */
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        min-width: 76px;
+
+        padding: 6px 12px;
+
+        border-radius: 20px;
+
+        font-size: 8px;
+        font-weight: 800;
+
+        letter-spacing: .2px;
+    }
+
+    .status-completed {
+        background: #dff7ee;
+        color: #059669;
+    }
+
+    .status-open {
+        background: #fff2bd;
+        color: #c88700;
+    }
+
+    .status-other {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    /* =========================
+       ACTION
+    ========================= */
+
+    .action-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+
+        gap: 5px;
+    }
+
+    .action-btn {
+        width: 31px;
+        height: 31px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 7px;
+
+        background: white;
+
+        text-decoration: none;
+
+        cursor: pointer;
+
+        font-size: 11px;
+
+        transition: .2s;
+    }
+
+    .action-view {
+        color: var(--blue);
+        border: 1px solid #7dd3fc;
+    }
+
+    .action-view:hover {
+        background: var(--blue);
+        color: white;
+    }
+
+    .action-edit {
+        color: var(--yellow);
+        border: 1px solid #facc15;
+    }
+
+    .action-edit:hover {
+        background: var(--yellow);
+        color: white;
+    }
+
+    .action-delete {
+        color: var(--red);
+        border: 1px solid #fca5a5;
+    }
+
+    .action-delete:hover {
+        background: var(--red);
+        color: white;
+    }
+
+    /* =========================
+       EMPTY
+    ========================= */
+
+    .empty-data {
+        padding: 45px 20px !important;
+
+        text-align: center;
+
+        color: #94a3b8 !important;
+    }
+
+    .empty-data i {
+        display: block;
+
+        margin-bottom: 10px;
+
+        font-size: 32px;
+
+        opacity: .35;
+    }
+
+    /* =========================
+       FOOTER
+    ========================= */
+
+    .table-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        margin-top: 20px;
+    }
+
+    .data-info {
+        color: #8193a5;
+
+        font-size: 10px;
+    }
+
+    /* =========================
+       PAGINATION
+    ========================= */
+
+    .pagination-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .pagination-wrapper .pagination {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+
+        margin: 0;
+        padding: 0;
+
+        list-style: none;
+    }
+
+    .pagination-wrapper .page-item {
+        list-style: none;
+    }
+
+    .pagination-wrapper .page-link {
+        width: 35px;
+        height: 35px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border: 1px solid #dbe4ea;
+
+        border-radius: 8px;
+
+        background: white;
+
+        color: #64748b;
+
+        text-decoration: none;
+
+        font-size: 10px;
+    }
+
+    .pagination-wrapper .page-item.active .page-link {
+        background: var(--green-dark);
+        color: white;
+
+        border-color: var(--green-dark);
+    }
+
+    .pagination-wrapper .page-item.disabled .page-link {
+        opacity: .5;
+        pointer-events: none;
+    }
+
+    /* =========================
+       RESPONSIVE
+    ========================= */
+
+    @media(max-width: 768px) {
+
+        .sales-container {
+            padding: 18px 14px;
+        }
+
+        .sales-header {
+            padding: 22px;
+        }
+
+        .header-content {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .header-title h2 {
+            font-size: 21px;
+        }
+
+        .sales-card {
+            padding: 16px;
+        }
+
+        .table-footer {
+            flex-direction: column;
+            align-items: flex-start;
+
+            gap: 15px;
+        }
+
+        .search-form {
+            max-width: 100%;
+        }
     }
 </style>
 
-<div class="container py-4">
-    <div class="page-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-        <div class="z-1">
-            <h3 class="fw-bold mb-1"><i class="fas fa-shopping-cart me-2"></i>Halaman Penjualan</h3>
-            <p class="mb-0 opacity-88">Pantau seluruh riwayat transaksi, metode pembayaran, dan status penjualan</p>
-        </div>
 
-        <div class="z-1">
-            <a href="{{ route('penjualan.create') }}" class="btn-create shadow-sm">
-                <i class="fas fa-plus-circle"></i> Transaksi Baru
+<div class="sales-container">
+
+    {{-- =========================
+         HEADER
+    ========================== --}}
+    <div class="sales-header">
+
+        <div class="header-content">
+
+            <div class="header-left">
+
+                <div class="header-icon">
+                    <i class="fas fa-cart-shopping"></i>
+                </div>
+
+                <div class="header-title">
+
+                    <h2>
+                        Halaman Penjualan
+                    </h2>
+
+                    <p>
+                        Pantau seluruh riwayat transaksi, metode pembayaran,
+                        dan status penjualan
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <a href="{{ route('penjualan.create') }}"
+               class="btn-create">
+
+                <i class="fas fa-plus-circle"></i>
+
+                Transaksi Baru
+
             </a>
+
         </div>
+
     </div>
 
-    <div class="table-card">
-        <div class="row mb-4">
-            <div class="col-md-6 col-lg-5">
-                <form action="{{ route('penjualan.index') }}" method="GET">
-                    <div class="input-group search-box">
-                        <input
-                            type="text"
-                            name="search"
-                            value="{{ request('search') }}"
-                            class="form-control"
-                            placeholder="Cari transaksi, kasir, atau metode...">
-                        <button class="btn btn-search" type="submit">
-                            <i class="fas fa-search me-1"></i> Cari
-                        </button>
-                    </div>
-                </form>
-            </div>
+
+    {{-- =========================
+         TABLE CARD
+    ========================== --}}
+    <div class="sales-card">
+
+        {{-- SEARCH --}}
+        <div class="search-area">
+
+            <form action="{{ route('penjualan.index') }}"
+                  method="GET"
+                  class="search-form">
+
+                <input
+                    type="text"
+                    name="search"
+                    class="search-input"
+                    value="{{ request('search') }}"
+                    placeholder="Cari nomor transaksi, kasir, atau metode..."
+                >
+
+                <button type="submit"
+                        class="search-button">
+
+                    <i class="fas fa-search"></i>
+
+                    Cari
+
+                </button>
+
+            </form>
+
         </div>
 
-        <div class="table-responsive">
-            <table class="table table-modern">
+
+        {{-- TABLE --}}
+        <div class="table-wrapper">
+
+            <table class="sales-table">
+
                 <thead>
+
                     <tr>
-                        <th width="4%">#</th>
-                        <th>Tanggal Transaksi</th>
-                        <th>Kasir</th>
-                        <th>Total Pembayaran</th>
-                        <th>Metode Pembayaran</th>
-                        <th>Status</th>
-                        <th class="text-end" width="12%">Aksi</th>
+
+                        <th width="5%">
+                            #
+                        </th>
+
+                        <th>
+                            Tanggal Transaksi
+                        </th>
+
+                        <th>
+                            Kasir
+                        </th>
+
+                        <th>
+                            Total Pembayaran
+                        </th>
+
+                        <th>
+                            Metode Pembayaran
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                        <th width="14%">
+                            Aksi
+                        </th>
+
                     </tr>
+
                 </thead>
+
+
                 <tbody>
-                    @forelse ($penjualans as $penjualan)
-                    <tr>
-                        <td class="text-muted fw-bold">
-                            {{ method_exists($penjualans, 'firstItem') ? $penjualans->firstItem() + $loop->index : $loop->iteration }}
-                        </td>
-                        <td>
-                            <span class="fw-semibold text-dark">
-                                <i class="far fa-clock me-1 text-muted"></i>
-                                {{ \Carbon\Carbon::parse($penjualan->created_at)->format('d-m-Y H:i:s') }}
-                            </span>
-                        </td>
-                        <td>
-                            <span class="fw-medium text-dark">{{ $penjualan->user->name ?? $penjualan->kasir }}</span>
-                        </td>
-                        <td>
-                            <span class="fw-bold text-success">
-                                Rp {{ number_format($penjualan->total_pembayaran, 0, ',', '.') }}
-                            </span>
-                        </td>
-                        
-                        <td class="fw-medium text-dark">
-                            {{ strtoupper($penjualan->metode_pembayaran ?? '-') }}
-                        </td>
 
-                        <td class="fw-medium text-dark">
-                            {{ strtoupper($penjualan->status ?? '-') }}
-                        </td>
+                    @forelse($penjualans as $index => $penjualan)
 
-                        <td class="text-end">
-                            <div class="d-inline-flex gap-1">
-                                <a href="{{ route('penjualan.show', $penjualan) }}" class="btn btn-sm btn-outline-info btn-act" title="Detail">
-                                    <i class="fas fa-eye"></i>
-                                </a>
+                        <tr>
 
-                                <a href="{{ route('penjualan.edit', $penjualan) }}" class="btn btn-sm btn-outline-warning btn-act" title="Edit">
-                                    <i class="fas fa-pen"></i>
-                                </a>
+                            {{-- NOMOR --}}
+                            <td class="number">
 
-                                <form id="delete-form-{{ $penjualan->id }}" action="{{ route('penjualan.destroy', $penjualan) }}" method="POST" class="d-inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="button" class="btn btn-sm btn-outline-danger btn-act" onclick="confirmDelete({{ $penjualan->id }})" title="Hapus">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
+                                @if(method_exists($penjualans, 'firstItem'))
+
+                                    {{ $penjualans->firstItem() + $index }}
+
+                                @else
+
+                                    {{ $index + 1 }}
+
+                                @endif
+
+                            </td>
+
+
+                            {{-- TANGGAL --}}
+                            <td>
+
+                                <div class="date-wrapper">
+
+                                    <i class="far fa-calendar"></i>
+
+                                    {{ $penjualan->created_at
+                                        ? \Carbon\Carbon::parse($penjualan->created_at)->format('d-m-Y H:i:s')
+                                        : '-' }}
+
+                                </div>
+
+                            </td>
+
+
+                            {{-- KASIR --}}
+                            <td>
+
+                                <span class="cashier">
+
+                                    {{ optional($penjualan->user)->name
+                                        ?? $penjualan->kasir
+                                        ?? '-' }}
+
+                                </span>
+
+                            </td>
+
+
+                            {{-- TOTAL --}}
+                            <td class="payment-total">
+
+                                Rp
+                                {{ number_format(
+                                    $penjualan->total_pembayaran ?? 0,
+                                    0,
+                                    ',',
+                                    '.'
+                                ) }}
+
+                            </td>
+
+
+                            {{-- METODE PEMBAYARAN --}}
+                            <td>
+
+                                <span class="payment-method">
+
+                                    {{ strtoupper(
+                                        $penjualan->metode_pembayaran ?? '-'
+                                    ) }}
+
+                                </span>
+
+                            </td>
+
+
+                            {{-- STATUS --}}
+                            <td>
+
+                                @php
+                                    $status = strtoupper(
+                                        $penjualan->status ?? '-'
+                                    );
+                                @endphp
+
+
+                                @if($status === 'COMPLETED')
+
+                                    <span class="status-badge status-completed">
+                                        COMPLETED
+                                    </span>
+
+                                @elseif($status === 'OPEN')
+
+                                    <span class="status-badge status-open">
+                                        OPEN
+                                    </span>
+
+                                @else
+
+                                    <span class="status-badge status-other">
+                                        {{ $status }}
+                                    </span>
+
+                                @endif
+
+                            </td>
+
+
+                            {{-- AKSI --}}
+                            <td>
+
+                                <div class="action-wrapper">
+
+                                    {{-- DETAIL --}}
+                                    <a
+                                        href="{{ route(
+                                            'penjualan.show',
+                                            $penjualan->id
+                                        ) }}"
+                                        class="action-btn action-view"
+                                        title="Detail"
+                                    >
+
+                                        <i class="fas fa-eye"></i>
+
+                                    </a>
+
+
+                                    {{-- EDIT --}}
+                                    <a
+                                        href="{{ route(
+                                            'penjualan.edit',
+                                            $penjualan->id
+                                        ) }}"
+                                        class="action-btn action-edit"
+                                        title="Edit"
+                                    >
+
+                                        <i class="fas fa-pen"></i>
+
+                                    </a>
+
+
+                                    {{-- DELETE --}}
+                                    <form
+                                        id="delete-form-{{ $penjualan->id }}"
+                                        action="{{ route(
+                                            'penjualan.destroy',
+                                            $penjualan->id
+                                        ) }}"
+                                        method="POST"
+                                        style="display:inline;"
+                                    >
+
+                                        @csrf
+
+                                        @method('DELETE')
+
+                                        <button
+                                            type="button"
+                                            class="action-btn action-delete"
+                                            onclick="confirmDelete({{ $penjualan->id }})"
+                                            title="Hapus"
+                                        >
+
+                                            <i class="fas fa-trash"></i>
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+
                     @empty
-                    <tr>
-                        <td colspan="7" class="text-center py-5 text-muted">
-                            <i class="fas fa-receipt fs-2 d-block mb-2 opacity-25"></i>
-                            Belum ada riwayat transaksi penjualan.
-                        </td>
-                    </tr>
+
+                        <tr>
+
+                            <td colspan="7"
+                                class="empty-data">
+
+                                <i class="fas fa-receipt"></i>
+
+                                Belum ada riwayat transaksi penjualan.
+
+                            </td>
+
+                        </tr>
+
                     @endforelse
+
                 </tbody>
+
             </table>
+
         </div>
 
+
+        {{-- =========================
+             FOOTER
+        ========================== --}}
         @if(method_exists($penjualans, 'links'))
-        <div class="mt-4 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
-            <div class="text-muted small">
-                Menampilkan data {{ $penjualans->firstItem() ?? 0 }} - {{ $penjualans->lastItem() ?? 0 }} dari {{ $penjualans->total() ?? 0 }} penjualan
+
+            <div class="table-footer">
+
+                <div class="data-info">
+
+                    @if($penjualans->total() > 0)
+
+                        Menampilkan
+                        {{ $penjualans->firstItem() }}
+                        -
+                        {{ $penjualans->lastItem() }}
+                        dari
+                        {{ $penjualans->total() }}
+                        data
+
+                    @else
+
+                        Menampilkan 0 data
+
+                    @endif
+
+                </div>
+
+
+                <div class="pagination-wrapper">
+
+                    {{ $penjualans->links() }}
+
+                </div>
+
             </div>
-            <div>
-                {{ $penjualans->links() }}
-            </div>
-        </div>
+
         @endif
+
     </div>
+
 </div>
 
+
+{{-- =========================
+     SWEET ALERT
+========================== --}}
+
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 <script>
+
     function confirmDelete(id) {
+
         Swal.fire({
+
             title: 'Apakah Anda yakin?',
-            text: "Data transaksi penjualan ini akan dihapus!",
+
+            text: 'Data transaksi penjualan ini akan dihapus!',
+
             icon: 'warning',
+
             showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#6c757d',
+
+            confirmButtonColor: '#ef4444',
+
+            cancelButtonColor: '#64748b',
+
             confirmButtonText: 'Ya, Hapus!',
+
             cancelButtonText: 'Batal',
+
             reverseButtons: true
+
         }).then((result) => {
+
             if (result.isConfirmed) {
-                document.getElementById('delete-form-' + id).submit();
+
+                const form =
+                    document.getElementById(
+                        'delete-form-' + id
+                    );
+
+                if (form) {
+
+                    form.submit();
+
+                }
+
             }
+
         });
+
     }
 
-    @if (session('success'))
+
+    /* SUCCESS */
+
+    @if(session('success'))
+
         Swal.fire({
+
             icon: 'success',
+
             title: 'Berhasil!',
-            text: "{{ session('success') }}",
+
+            text: @json(session('success')),
+
             timer: 2000,
+
             showConfirmButton: false
+
         });
+
     @endif
 
-    @if (session('error'))
+
+    /* ERROR */
+
+    @if(session('error'))
+
         Swal.fire({
+
             icon: 'error',
+
             title: 'Gagal!',
-            text: "{{ session('error') }}",
+
+            text: @json(session('error')),
+
             confirmButtonColor: '#059669',
+
             confirmButtonText: 'Mengerti'
+
         });
+
     @endif
+
 </script>
 
 @endsection

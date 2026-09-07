@@ -3,19 +3,20 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;  
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\ItemPenjualan;
 
 class Penjualan extends Model
 {
     use HasFactory;
 
     protected $table = 'penjualan';
-    
+
     protected $fillable = [
         'user_id',
         'total_pembayaran',
         'metode_pembayaran',
-        'status'
+        'status',
     ];
 
     public function user()
@@ -25,6 +26,6 @@ class Penjualan extends Model
 
     public function itemPenjualan()
     {
-        return $this->hasMany(itemPenjualan::class, 'penjualan_id');
+        return $this->hasMany(ItemPenjualan::class, 'penjualan_id');
     }
 }

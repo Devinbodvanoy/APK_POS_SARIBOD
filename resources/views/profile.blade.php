@@ -117,6 +117,29 @@
         bottom: 12px;
     }
 
+    .btn-photo-upload {
+        position: absolute;
+        bottom: 8px;
+        right: 0;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--green-1);
+        color: white;
+        border: 3px solid white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 4px 10px rgba(0,0,0,.15);
+        transition: .3s;
+    }
+
+    .btn-photo-upload:hover {
+        background: var(--green-2);
+        transform: scale(1.08);
+    }
+
     .profile-name {
         color: white;
         font-size: 2rem;
@@ -393,15 +416,29 @@
 
 <div class="container py-4">
 
+    {{-- ALERT SUCCESS --}}
+    @if (session('success'))
+        <div class="alert alert-success" style="border-radius: 14px;">
+            {{ session('success') }}
+        </div>
+    @endif
+
     {{-- PROFILE HEADER --}}
     <div class="profile-cover mb-4">
 
-        <a href="{{ route('profile.edit') }}" class="btn-edit text-decoration-none">
-            <i class="fas fa-pen me-2"></i>
-            Edit Profile
-        </a>
 
         <div class="cover-content">
+
+            <div class="profile-photo-wrapper">
+                <img src="{{ Auth::user()->photo ? asset('storage/'.Auth::user()->photo) : asset('image/ubod.jpeg') }}"
+                     alt="Foto Profile"
+                     class="profile-photo">
+                <span class="profile-status"></span>
+
+                <button type="button" class="btn-photo-upload" data-bs-toggle="modal" data-bs-target="#uploadPhotoModal" title="Ganti Foto">
+                    <i class="fas fa-camera"></i>
+                </button>
+            </div>
 
             <div>
 
@@ -488,6 +525,44 @@
 
                         <div class="info-value">
                             {{ Auth::user()->role->name ?? 'Belum ada role' }}
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <div class="info-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+
+                    <div>
+                        <div class="info-label">
+                            Nomor Telepon
+                        </div>
+
+                        <div class="info-value">
+                            {{ Auth::user()->phone ?? '08xx-xxxx-xxxx' }}
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <div class="info-icon">
+                        <i class="fas fa-location-dot"></i>
+                    </div>
+
+                    <div>
+                        <div class="info-label">
+                            Alamat
+                        </div>
+
+                        <div class="info-value">
+                            {{ Auth::user()->address ?? 'Kota bebedahan II yang ada indomaret point coffe nya' }}
                         </div>
                     </div>
 
@@ -691,6 +766,44 @@
 
     </div>
 
+</div>
+
+{{-- MODAL UPLOAD FOTO --}}
+<div class="modal fade" id="uploadPhotoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius: 18px; border:none;">
+      <form action="{{ route('profile.photo.update') }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        @method('PUT')
+
+        <div class="modal-header border-0">
+          <h5 class="modal-title fw-bold">Ganti Foto Profile</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="text-center mb-3">
+            <img id="photoPreview"
+                 src="{{ Auth::user()->photo ? asset('storage/'.Auth::user()->photo) : asset('images/default-avatar.png') }}"
+                 style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid #ecfdf5;">
+          </div>
+
+          <input type="file" name="photo" id="photoInput" accept="image/*" class="form-control" required
+                 onchange="document.getElementById('photoPreview').src = window.URL.createObjectURL(this.files[0])">
+          <small class="text-muted">Format JPG/PNG, maksimal 2MB.</small>
+
+          @error('photo')
+            <div class="text-danger small mt-1">{{ $message }}</div>
+          @enderror
+        </div>
+
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn text-white" style="background: var(--green-1);">Simpan Foto</button>
+        </div>
+      </form>
+    </div>
+  </div>
 </div>
 
 @endsection
